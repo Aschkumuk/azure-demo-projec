@@ -1,0 +1,32 @@
+trigger:
+  - main
+
+pool:
+  name: Default
+
+variables:
+  imageName: aschkummuk/nginx-demo
+  dockerRegistryServiceConnection: DockerHub-Aschkummuk
+  azureSubscription: DevOps-AzureConnection
+  appName: stanislau-devops-demo
+
+steps:
+  - task: DockerInstaller@0
+    displayName: "Install Docker CLI"
+
+  - task: Docker@2
+    displayName: "Build and Push Docker image"
+    inputs:
+      containerRegistry: $(dockerRegistryServiceConnection)
+      repository: $(imageName)
+      command: buildAndPush
+      Dockerfile: '**/Dockerfile'
+      tags: |
+        latest
+
+  - task: AzureWebAppContainer@1
+    displayName: "Deploy to Azure Web App"
+    inputs:
+      azureSubscription: $(azureSubscription)
+      appName: $(appName)
+      imageName: $(imageName):latest
